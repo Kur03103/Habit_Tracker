@@ -1,0 +1,94 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Habit Tracker</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'habits/styles.css' %}">
+</head>
+
+<!-- data-edit-base ensures JS can build the correct edit URL using Django's reverse -->
+<body data-edit-base="{% url 'habits:edit_habit' 0 %}">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Habit Tracker</h1>
+      <div class="subtitle">Build consistency — small steps every day</div>
+    </div>
+
+    <div class="actions-top">
+      <button id="theme-toggle" class="btn btn-ghost">Toggle Dark</button>
+    </div>
+  </div>
+
+  <main class="page">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <section class="add-card">
+      <form action="{% url 'habits:add_habit' %}" method="post" class="add-form">
+        {% csrf_token %}
+        {{ form.name }}
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+      <p class="tip">Tip: mark a habit as done each day to grow your streak. Use edit/delete to manage habits.</p>
+    </section>
+
+    <h2>Your habits</h2>
+
+    <div class="list">
+      {% if habits %}
+        {% for habit in habits %}
+          <article class="habit">
+            <div class="habit-left">
+              <div class="habit-title">{{ habit.name }}</div>
+              <div class="meta">Streak: <strong>{{ habit.streak }}</strong> · Last done: {% if habit.last_marked_date %}{{ habit.last_marked_date }}{% else %}Never{% endif %}</div>
+            </div>
+
+            <div class="habit-right">
+              <form action="{% url 'habits:mark_done' habit.id %}" method="post" class="inline-form">
+                {% csrf_token %}
+                <button class="btn-small primary" type="submit">Mark done today</button>
+              </form>
+
+              <button class="btn btn-small" data-edit-id="{{ habit.id }}" data-edit-name="{{ habit.name }}" onclick="openEditModal(this)">Edit</button>
+
+              <form action="{% url 'habits:delete_habit' habit.id %}" method="post" class="inline-form" onsubmit="return confirmDelete();">
+                {% csrf_token %}
+                <button class="btn btn-small danger" type="submit">Delete</button>
+              </form>
+
+              <a class="view-link" href="{% url 'habits:view_streak' habit.id %}">View streak</a>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="msg">No habits yet. Add one above to get started.</div>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel">
+      <h3>Edit habit</h3>
+      <form id="edit-form" method="post" action="">
+        {% csrf_token %}
+        {{ edit_form.name }}
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="submit">Save</button>
+          <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <button class="modal-close" onclick="closeEditModal()" aria-label="Close edit modal">&times;</button>
+  </div>
+
+  <script src="{% static 'habits/app.js' %}"></script>
+</body>
+</html>

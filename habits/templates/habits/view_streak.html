@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ habit.name }} — Streak</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'habits/styles.css' %}">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>Habit Tracker</h1>
+      <div class="subtitle">Streak details</div>
+    </div>
+
+    <div class="actions-top">
+      <a href="{% url 'habits:habit_list' %}" class="btn btn-ghost">Back to list</a>
+      <button id="theme-toggle-2" class="btn btn-ghost">Toggle Dark</button>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="card">
+      <h2>{{ habit.name }}</h2>
+      <div class="meta">Today's date: {{ today }} · Last marked: {% if habit.last_marked_date %}{{ habit.last_marked_date }}{% else %}Never{% endif %}</div>
+
+      <div class="streak-big">{{ habit.streak }}</div>
+      <div class="meta">Current streak</div>
+
+      <div class="heatmap-area">
+        <div class="heatmap-legend">
+          <div>Last 30 days</div>
+          <div class="legend-scale">
+            <span class="square level-0"></span><small>0</small>
+            <span class="square level-1"></span><small>1</small>
+            <span class="square level-2"></span><small>2+</small>
+          </div>
+        </div>
+
+        <div class="heatmap-grid" role="grid" aria-label="Last 30 days heatmap">
+          {% for day in heatmap %}
+            <div class="heat-cell {% if day.marked %}marked{% endif %}" title="{{ day.date }}">
+              <span class="cell-date">{{ day.date|date:"M j" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="heat-info">
+          <div>Total marked (30d): <strong>{{ total_marked }}</strong></div>
+          <div>Longest recent streak (30d): <strong>{{ longest_recent }}</strong></div>
+        </div>
+
+        <div class="card-actions" style="margin-top:12px;">
+          <form action="{% url 'habits:mark_done' habit.id %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Mark done today</button>
+          </form>
+          <a class="btn btn-ghost" href="{% url 'habits:habit_list' %}">Back</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{% static 'habits/app.js' %}"></script>
+</body>
+</html>
